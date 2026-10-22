@@ -1,0 +1,25 @@
+-- 코드를 작성해주세요
+WITH FINAL AS (
+    SELECT e.EMP_NO AS EMP_NO, (SUM(g.SCORE) / 2) AS SCORE FROM HR_EMPLOYEES e
+    JOIN HR_GRADE g ON e.EMP_NO = g.EMP_NO
+    GROUP BY e.EMP_NO
+), FINAL_GRADE AS (
+    SELECT
+        CASE WHEN SCORE >= 96 THEN 'S'
+            WHEN SCORE >= 90 THEN 'A'
+            WHEN SCORE >= 80 THEN 'B'
+            ELSE 'C'
+        END AS GRADE,
+        CASE WHEN SCORE >= 96 THEN 0.2
+            WHEN SCORE >= 90 THEN 0.15
+            WHEN SCORE >= 80 THEN 0.1
+            ELSE 0
+        END AS BONUS,
+        EMP_NO
+    FROM FINAL
+)
+
+SELECT e.EMP_NO AS EMP_NO, e.EMP_NAME as EMP_NAME, (fg.GRADE) AS GRADE, (e.SAL * fg.BONUS) AS BONUS 
+FROM HR_EMPLOYEES e
+JOIN FINAL_GRADE fg ON fg.EMP_NO = e.EMP_NO
+ORDER BY EMP_NO;
